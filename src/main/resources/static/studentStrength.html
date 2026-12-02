@@ -39,11 +39,19 @@
 
         <!-- Push everything after this to the right -->
         <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+
+            <div id="roomFilterSection" class="sort-section" style="display:none;">
+                <label for="roomFilter">Room</label>
+                <select id="roomFilter"
+                        onchange="Strength.filterByRoom(this.value)">
+                    <option value="">All Rooms</option>
+                </select>
+            </div>
+
             <div id="sortSection" class="sort-section">
-                <label for="strengthSort">
-                    Sort By
-                </label>
-                <select id="strengthSort" onchange="Strength.sortCurrentTab(this.value)">
+                <label for="strengthSort">Sort By</label>
+                <select id="strengthSort"
+                        onchange="Strength.sortCurrentTab(this.value)">
                     <option value="">Default</option>
                     <option value="studentId">Student ID</option>
                     <option value="tillDate">Till Date</option>

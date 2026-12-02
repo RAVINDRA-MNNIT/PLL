@@ -19,28 +19,35 @@ import com.prolearner.all.enums.PendingRequestStatus;
 public class PendingService {
 
     private final PendingQueryService queryService;
+    private final ConfigurationService configurationService;
 
     public PendingService(
             PendingQueryService queryService,
-            ManagerCommandService commandService
+            ManagerCommandService commandService, ConfigurationService configurationService
     ) {
         this.queryService = queryService;
+        this.configurationService = configurationService;
     }
 
     // ====================================================
     // 🔹 QUERY
     // ====================================================
 
-    // ✅ Default → PENDING
+    // Default → PENDING
     public List<Map<String, Object>> list(RequestType type) {
-        return queryService.list(
-                type,
+
+        List<PendingRequestStatus> statuses =
                 (type == RequestType.FEES || type == RequestType.ADMISSION)
                         ? List.of(
                         PendingRequestStatus.PENDING,
                         PendingRequestStatus.REJECTED
                 )
-                        : List.of(PendingRequestStatus.PENDING)
+                        : List.of(PendingRequestStatus.PENDING);
+
+        return queryService.list(
+                type,
+                statuses,
+                configurationService.getDaysForOutdated()
         );
     }
 

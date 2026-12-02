@@ -32,13 +32,17 @@ public class PendingQueryService {
     // ====================================================
     // 🔹 LIST BY TYPE + STATUS
     // ====================================================
-    public List<Map<String, Object>> list(RequestType type, List<PendingRequestStatus> statuses) {
-
+    public List<Map<String, Object>> list(
+            RequestType type,
+            List<PendingRequestStatus> statuses,
+            int daysForOutdated
+    ) {
         return repo.getPendingData(
                 type.name(),
                 statuses.stream()
                         .map(Enum::name)
-                        .toList()
+                        .toList(),
+                daysForOutdated
         );
     }
 

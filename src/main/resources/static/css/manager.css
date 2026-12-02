@@ -656,6 +656,13 @@ input[type="radio"]:disabled {
     opacity: 0.85;
 }
 
+/* Outdated - Amber */
+.status-outdated {
+    color: #854d0e;
+    background: #fef9c3;
+    border-color: #fde047;
+}
+
 /* Discontinued - Orange */
 .status-discontinued {
     color: #9a3412;

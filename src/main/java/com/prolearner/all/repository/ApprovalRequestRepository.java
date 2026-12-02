@@ -157,7 +157,6 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
         s.guardian_number AS "lastGuardianNumber",
         ar.guardian_number AS "guardianNumber",
 
-        s.enrollment_status AS "lastEnrollmentStatus",
         ar.enrollment_status AS "enrollmentStatus",
 
         s.date_of_admission AS "dateOfAdmission",
@@ -167,6 +166,24 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
         s.aadhaar_number AS "lastAadhaarNumber",
         s.local_address AS "lastLocalAddress",
         s.permanent_address AS "lastPermanentAddress",
+
+        CASE
+            WHEN s.enrollment_status IN ('TERMINATED', 'DISCONTINUED', 'EXPIRED')
+                THEN s.enrollment_status
+    
+            WHEN last_fee.till_date IS NULL
+                THEN s.enrollment_status
+    
+            WHEN s.enrollment_status = 'ACTIVE'
+                 AND last_fee.till_date < CURRENT_DATE - CAST(:daysForOutdated AS INTEGER)
+                THEN 'OUTDATED'
+    
+            WHEN s.enrollment_status = 'ACTIVE'
+                 AND last_fee.till_date < CURRENT_DATE
+                THEN 'EXPIRED'
+    
+            ELSE 'ACTIVE'
+        END AS "lastEnrollmentStatus",
 
         -- =================================================
         -- PERSONAL DETAILS
@@ -299,7 +316,8 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
     """, nativeQuery = true)
 List<Map<String, Object>> getPendingData(
         @Param("type") String type,
-        @Param("statuses") List<String> statuses
+        @Param("statuses") List<String> statuses,
+        @Param("daysForOutdated") int daysForOutdated
 );
 
 

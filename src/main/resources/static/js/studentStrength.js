@@ -2,6 +2,8 @@ const Strength = {
     fullDayData: [],
     room1Data: [],
     activeTab: "overall",
+    selectedRoom: "",
+    selectedSort: "",
 
     async load() {
         const container = document.getElementById("strengthContainer");
@@ -49,8 +51,10 @@ const Strength = {
         const tabs = container.querySelectorAll(".strength-tab");
         const contents = container.querySelectorAll(".tab-content");
         const summary = container.querySelector("#strengthSummary");
-       const sortSection = document.getElementById("sortSection");
-       sortSection.style.display = "none";
+        const sortSection = document.getElementById("sortSection");
+        sortSection.style.display = "none";
+        const roomFilterSection = document.getElementById("roomFilterSection");
+        roomFilterSection.style.display = "none";
 
         const availableSection = container.querySelector("#summaryItemId");
         tabs.forEach(tab => {
@@ -72,28 +76,33 @@ const Strength = {
                         this.activeTab = "overall";
                         availableSection.style.display = "none";
                         sortSection.style.display = "none";
+                        roomFilterSection.style.display = "none";
                         await this.loadOverall();
                         break;
                     case "fullday":
                         this.activeTab = "fullday";
                        sortSection.style.display = "";
+                        roomFilterSection.style.display = "";
                         await this.loadFullDay();
                         break;
                     case "room1":
                         this.activeTab = "room1";
                        sortSection.style.display = "";
+                        roomFilterSection.style.display = "none";
                         await this.loadRoom1();
                         break;
                     case "room2":
                         this.activeTab = "room2";
                         summary.style.display = "none";
                         sortSection.style.display = "none";
+                        roomFilterSection.style.display = "none";
                         await this.loadRoom2();
                         break;
                     case "room3":
                         this.activeTab = "room3";
                         summary.style.display = "none";
                         sortSection.style.display = "none";
+                        roomFilterSection.style.display = "none";
                         await this.loadRoom3();
                         break;
                 }
@@ -206,7 +215,29 @@ const Strength = {
     async loadFullDay() {
         try {
             this.fullDayData = await Api.get(Endpoints.strength.fullDayStatus);
-            this.renderFullDay(this.fullDayData);
+
+            // Reset both filter values
+            this.selectedRoom = "";
+            this.selectedSort = "";
+
+            // Reset Room dropdown
+            const roomFilter = document.getElementById("roomFilter");
+            if (roomFilter) {
+                roomFilter.value = "";
+            }
+
+            // Reset Sort dropdown
+            const sortFilter = document.getElementById("strengthSort");
+            if (sortFilter) {
+                sortFilter.value = "";
+            }
+
+            // Populate dynamic room options
+            this.populateRoomFilter();
+
+            // Render complete, unfiltered data
+            this.applyFullDayFilters();
+
         } catch (e) {
             alert(e.message ?? "Unable to load Full Day.");
         }
@@ -264,6 +295,17 @@ const Strength = {
     async loadRoom1() {
         try {
             this.room1Data = await Api.get(Endpoints.strength.room1Status);
+            // Reset Room dropdown
+            const roomFilter = document.getElementById("roomFilter");
+            if (roomFilter) {
+                roomFilter.value = "";
+            }
+
+            // Reset Sort dropdown
+            const sortFilter = document.getElementById("strengthSort");
+            if (sortFilter) {
+                sortFilter.value = "";
+            }
             this.renderRoom1(this.room1Data);
         } catch (e) {
             alert(e.message ?? "Unable to load Full Day.");
@@ -455,13 +497,112 @@ const Strength = {
             students
         };
     },
+
+    populateRoomFilter() {
+        debugger;
+        const roomFilter = document.getElementById("roomFilter");
+
+        if (!roomFilter) return;
+
+        // Get unique rooms from the currently loaded full-day list
+        const rooms = [
+            ...new Set(
+                (this.fullDayData?.students || [])
+                    .map(student => student.seatNumber)
+                    .filter(seatNumber =>
+                        seatNumber !== null &&
+                        seatNumber !== undefined &&
+                        String(seatNumber).trim() !== ""
+                    )
+                    .map(seatNumber =>
+                        String(seatNumber).trim().split("-")[0]
+                    )
+            )
+        ].sort((a, b) => a.localeCompare(b, undefined, {
+            numeric: true,
+            sensitivity: "base"
+        }));
+
+        const selectedRoom = roomFilter.value;
+
+        roomFilter.innerHTML = `
+        <option value="">All Rooms</option>
+        ${rooms.map(room => `
+            <option value="${escapeHtml(room)}">
+                ${escapeHtml(room)}
+            </option>
+        `).join("")}
+    `;
+
+        // Preserve selection if the room still exists
+        if (rooms.includes(selectedRoom)) {
+            roomFilter.value = selectedRoom;
+        }
+    },
+    filterByRoom(room) {
+        this.selectedRoom = room;
+        this.applyFullDayFilters();
+    },
+
+    applyFullDayFilters() {
+        const data = this.fullDayData;
+
+        if (!data?.students) return;
+
+        let students = [...data.students];
+
+        // 1. Apply room filter
+        if (this.selectedRoom) {
+            students = students.filter(student =>
+                String(student.seatNumber ?? "")
+                    .trim()
+                    .split("-")[0] === this.selectedRoom
+            );
+        }
+
+        // 2. Apply sorting
+        if (this.selectedSort) {
+            switch (this.selectedSort) {
+                case "studentId":
+                    students.sort((a, b) =>
+                        String(a.studentId ?? "")
+                            .localeCompare(String(b.studentId ?? ""), undefined, {
+                                numeric: true
+                            })
+                    );
+                    break;
+
+                case "tillDate":
+                    students.sort((a, b) =>
+                        new Date(a.tillDate || 0) - new Date(b.tillDate || 0)
+                    );
+                    break;
+            }
+        }
+
+        // 3. Calculate filtered counts
+        const occupied = students.filter(
+            student => student.studentId != null
+        ).length;
+
+        const available = students.length - occupied;
+
+        // 4. Render filtered and sorted data
+        this.renderFullDay({
+            occupied,
+            available,
+            students
+        });
+    },
 };
 
 Strength.sortCurrentTab = function(sortBy) {
     switch (this.activeTab) {
         case "fullday":
-            this.renderFullDay(this.sort(this.fullDayData, sortBy));
+            this.selectedSort = sortBy;
+            this.applyFullDayFilters();
             break;
+
         case "room1":
             this.renderRoom1(this.sort(this.room1Data, sortBy));
             break;

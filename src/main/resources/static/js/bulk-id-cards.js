@@ -116,16 +116,9 @@ const BulkIdCards = {
 
         if (refreshActivitiesButton) {
             refreshActivitiesButton.onclick = () => {
-                // Reset Recent Activity selection
-                this.selectedRecentActivityIds = [];
 
-                // Uncheck all visible checkboxes
-                document.querySelectorAll(
-                    "#recentActivitiesList .recent-activity-checkbox, #selectAllRecentActivities"
-                ).forEach(checkbox => {
-                    checkbox.checked = false;
-                    checkbox.indeterminate = false;
-                });
+                // Reset filters and selections
+                this.resetRecentActivityFilters();
 
                 // Clear previously generated student cards
                 this.selectedStudentIds = [];
@@ -1484,13 +1477,10 @@ const BulkIdCards = {
                 }
             );
 
-            this.selectedRecentActivityIds = [];
+            // Reset filters and selections after successful status update
+            this.resetRecentActivityFilters();
 
             await this.loadRecentActivities();
-
-            if (statusSelect) {
-                statusSelect.value = "";
-            }
 
             alert("Selected ID card activity statuses updated successfully.");
 
@@ -1828,6 +1818,18 @@ const BulkIdCards = {
         } catch (error) {
             return this.escapeHtml(value);
         }
+    },
+
+    resetRecentActivityFilters() {
+        const statusFilter = document.getElementById("recentActivityStatusFilter");
+        const printLaterFilter = document.getElementById("recentActivityPrintLaterFilter");
+        const bulkStatusSelect = document.getElementById("bulkActivityStatusSelect");
+
+        if (statusFilter) statusFilter.value = "ALL";
+        if (printLaterFilter) printLaterFilter.value = "ALL";
+        if (bulkStatusSelect) bulkStatusSelect.value = "";
+
+        this.selectedRecentActivityIds = [];
     }
 };
 
