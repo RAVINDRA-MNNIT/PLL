@@ -1061,29 +1061,43 @@ showUpdateStatus(currentStatus) {
         const pendingAmount = last.pendingAmount ?? 0;
         var transactionId = null;
         var paymentMode = "CASH"
-        if (!confirm(`Did you receive amount of ₹${pendingAmount}`)) {
-            return;
-        }
-        if (!confirm("Is this transaction is cash")) {
-            paymentMode = "ONLINE";
-        }
-        if (paymentMode === "ONLINE") {
-            transactionId = prompt("Enter Transaction Id.");
-            if (!transactionId || !transactionId.trim()) {
-                alert("Transaction Id is required");
-                return;
+        var hardReset = false;
+        var remarks = "";
+        if(Session.isAdmin()) {
+            if (confirm(`This student has pending amount of ₹${pendingAmount}, Do you want clear pending amount for this student without pay?`)) {
+                hardReset = true;
             }
         }
-        const remarks = `Clear Pending:
+        if (hardReset) {
+            if (!confirm(`Are you sure to go without pay?`)) {
+                return
+            }
+        } else {
+            if (!confirm(`Did you receive amount of ₹${pendingAmount}`)) {
+                return;
+            }
+            if (!confirm("Is this transaction is cash")) {
+                paymentMode = "ONLINE";
+            }
+            if (paymentMode === "ONLINE") {
+                transactionId = prompt("Enter Transaction Id.");
+                if (!transactionId || !transactionId.trim()) {
+                    alert("Transaction Id is required");
+                    return;
+                }
+            }
+            remarks = `Clear Pending:
                                 Removed Pending Amount: ${pendingAmount ?? "-"}
                                 PaymentMode: ${paymentMode}`;
+        }
         const payload = {
             studentId: this.studentId ,
             pendingAmount: 0,
             paymentMode: paymentMode,
             transactionId: transactionId,
             remarks: remarks,
-            requestedBy: Session.getUserId()
+            requestedBy: Session.getUserId(),
+            hardReset: hardReset
         };
         try {
             let endPoint = Endpoints.manager.createRequest("PENDING_FEES")

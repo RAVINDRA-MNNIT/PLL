@@ -463,7 +463,7 @@ public class AdminCommandService {
             lastFee.setRemarks(body.getRemarks());
             feeRecordRepository.save(lastFee);
 
-            if (lastPendingAmount.compareTo(BigDecimal.ZERO) > 0) {
+            if (lastPendingAmount.compareTo(BigDecimal.ZERO) > 0 && body.getHardReset() == false)  {
                 updateTransaction(studentId,
                         lastPendingAmount,
                         null,
