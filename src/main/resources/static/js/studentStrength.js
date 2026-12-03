@@ -499,7 +499,6 @@ const Strength = {
     },
 
     populateRoomFilter() {
-        debugger;
         const roomFilter = document.getElementById("roomFilter");
 
         if (!roomFilter) return;

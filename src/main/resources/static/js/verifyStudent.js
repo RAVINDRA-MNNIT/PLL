@@ -264,6 +264,9 @@ const VerifyStudent = {
     renderActions(student, issues = []) {
         const summary = document.getElementById("actionsSummary");
         const list = document.getElementById("studentActionsList");
+        const diffDays = getDateDifferenceInDays(new Date(), student.tillDate)
+        const DAYS_BEFORE_NEXT_FEE_SUBMIT = getConfigurations().DAYS_BEFORE_NEXT_FEE_SUBMIT ?? 3
+        const shouldShowUpdateFee = (diffDays <= DAYS_BEFORE_NEXT_FEE_SUBMIT);
         if (!summary || !list) {
             return;
         }
@@ -284,7 +287,9 @@ const VerifyStudent = {
                 No action is required for this student.
             </div>
         `;
-            return;
+            if (!shouldShowUpdateFee) {
+                return;
+            }
         }
 
         // ================================
@@ -300,10 +305,7 @@ const VerifyStudent = {
 
         // --------------------------------
         // STATUS
-        // --------------------------------
-        const diffDays = getDateDifferenceInDays(new Date(), student.tillDate)
-        const DAYS_BEFORE_NEXT_FEE_SUBMIT = getConfigurations().DAYS_BEFORE_NEXT_FEE_SUBMIT ?? 3
-        const shouldShowUpdateFee = (diffDays <= DAYS_BEFORE_NEXT_FEE_SUBMIT);
+        // -------------------------------
         if (shouldShowUpdateFee) {
             actions.push({
                 type: "UPDATE_FEE",

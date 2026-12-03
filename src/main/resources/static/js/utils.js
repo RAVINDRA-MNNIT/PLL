@@ -454,7 +454,6 @@ function getDateDifferenceInDays(fromDate, toDate) {
 }
 
 function getUpdatedEnrollment(fromDate, toDate, enrollmentStatus, daysForOutdated) {
-    debugger;
     const diffDays = getDateDifferenceInDays(fromDate, toDate)
     const isExpired = (diffDays < 0 && (enrollmentStatus === "ACTIVE"));
     const isOutdated = (diffDays < -(daysForOutdated) && (enrollmentStatus === "ACTIVE"));
@@ -712,7 +711,6 @@ function renderStatus(status) {
 }
 
 function getWarningLevelClass(warningLevel) {
-    debugger;
     const level = warningLevel?.toUpperCase().trim();
 
     const classes = {

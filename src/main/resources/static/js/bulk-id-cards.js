@@ -1180,7 +1180,6 @@ const BulkIdCards = {
         this.showLoading();
         this.clearError();
         try {
-            debugger;
             var addInActivity = true;
             if (this.getPrintMode() === "RECENT" ) {
                 addInActivity = false;
@@ -1437,7 +1436,6 @@ const BulkIdCards = {
     },
 
     async updateSelectedActivitiesStatus() {
-        debugger;
         const studentIds = this.getSelectedRecentStudentIds();
 
         const statusSelect = document.getElementById("bulkActivityStatusSelect");
