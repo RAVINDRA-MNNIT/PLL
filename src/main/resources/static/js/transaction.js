@@ -279,6 +279,7 @@ const Transactions = {
         document.getElementById("newExpenseView").style.display = "";
         document.getElementById("expenseListView").style.display = "none";
         document.getElementById("monthFilter").style.display = "none";
+        document.getElementById("expenseCategoryFilter").style.display = "none";
     },
 
     showExpenses() {
@@ -494,11 +495,13 @@ const Transactions = {
             <option value="">Select Category</option>
         `;
 
-        expenseCategories.forEach(category => {
-            const option = document.createElement("option");
-            option.value = category;
-            option.textContent = category;
-            select.appendChild(option);
+        expenseCategories
+            .filter(category => category !== "SALARY" || Session.isAdmin())
+            .forEach(category => {
+                const option = document.createElement("option");
+                option.value = category;
+                option.textContent = category;
+                select.appendChild(option);
         });
     },
 
