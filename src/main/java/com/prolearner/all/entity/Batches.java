@@ -34,7 +34,10 @@ public class Batches {
     private String room;
 
     @Column(name = "base_amount")
-    private BigDecimal baseAmount;   // NEW COLUMN
+    private BigDecimal baseAmount;
+
+    @Column(name = "offer_amount")
+    private BigDecimal offerAmount;  // NEW COLUMN
 
     // Getters
 
@@ -66,9 +69,10 @@ public class Batches {
         return room;
     }
 
-    public BigDecimal getBaseAmount() {
-        return baseAmount;
-    }
+    public BigDecimal getBaseAmount() { return baseAmount;}
+
+    public BigDecimal getOfferAmount() { return offerAmount;}
+
 
     // Setters
 
@@ -102,5 +106,9 @@ public class Batches {
 
     public void setBaseAmount(BigDecimal baseAmount) {
         this.baseAmount = baseAmount;
+    }
+
+    public void setOfferAmount(BigDecimal offerAmount) {
+        this.offerAmount = offerAmount;
     }
 }

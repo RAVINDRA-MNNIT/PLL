@@ -88,4 +88,5 @@ public class PendingRequestDTO {
     private BigDecimal adjustmentAmount;
 
     private Boolean hardReset;
+    private Boolean offerRedeemed;
 }

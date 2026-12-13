@@ -67,6 +67,7 @@ function populateBatchSelect(values) {
         opt.value = item.id;
         // Store base amount on option
         opt.dataset.baseAmount = item.baseAmount ?? 0;
+        opt.dataset.offerAmount = item.offerAmount ?? 0;
         opt.textContent = item.name;
         select.appendChild(opt);
     });
@@ -479,7 +480,8 @@ async function submitStudentRegistration(event) {
         onlineAmount: Number(document.getElementById("onlineAmount")?.value || 0),
         remarks: document.getElementById("paymentRemarks")?.value || null,
         seatId: document.querySelector("#seatNumber")?.value || null,
-        transactionId: document.querySelector("#transactionId")?.value || null
+        transactionId: document.querySelector("#transactionId")?.value || null,
+        offerRedeemed: isEligibleForOffer(),
     };
 
     if (!confirm(printPayload(payload))) {
@@ -656,7 +658,7 @@ async function submitStudentRegistration(event) {
             return;
         }
         const selectedOption = batch.options[batch.selectedIndex];
-        const baseAmount = Number(selectedOption?.dataset?.baseAmount || 0);
+        const baseAmount = getBaseAmount(selectedOption?.dataset);
         if (!baseAmount || !fromDate || !tillDate) {
             submittedAmount.value = 0;
             calculateSplitPayment();
@@ -672,6 +674,31 @@ async function submitStudentRegistration(event) {
         const finalAmount = Math.max(0, totalFee - discount - pending);
         submittedAmount.value = Math.round(finalAmount);
         calculateSplitPayment();
+    }
+
+    function isEligibleForOffer() {
+        if (getConfigurations().ENABLE_OFFER ?? false) {
+            const offerEndDate = getConfigurations().OFFER_END_DATE;
+            const offerStartDate = getConfigurations().OFFER_START_DATE;
+            const fromDate = document.getElementById("fromDate")?.value;
+            const tillDate = document.getElementById("tillDate")?.value;
+            if (getDateDifferenceInDays(fromDate, tillDate) > 31){
+                return false;
+            }
+            if ((fromDate >= offerStartDate) && (fromDate <= offerEndDate)) {
+                return true;
+            }
+        }
+        return false
+    }
+
+    function getBaseAmount(batch) {
+        if (isEligibleForOffer()){
+            const offerName = getConfigurations().OFFER_NAME;
+            return Number(batch.offerAmount ?? 0);
+        } else {
+            return Number(batch.baseAmount ?? batch.base_amount ?? 0);
+        }
     }
 //////////////////////////////////////////////////////
 

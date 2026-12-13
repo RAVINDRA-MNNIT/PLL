@@ -47,6 +47,7 @@ SELECT new com.prolearner.all.dto.StudentListItem(
     fr.remarks,
     fr.fromDate,
     fr.tillDate,
+    fr.offerCount,
     CASE
         WHEN s.enrollmentStatus IN ('TERMINATED','DISCONTINUED','EXPIRED', 'OUTDATED')
             THEN s.enrollmentStatus
@@ -257,6 +258,7 @@ ORDER BY
         fr.remarks,
         fr.fromDate,
         fr.tillDate,
+        fr.offerCount,
     CASE
         WHEN s.enrollmentStatus IN ('TERMINATED','DISCONTINUED','EXPIRED', 'OUTDATED')
             THEN s.enrollmentStatus

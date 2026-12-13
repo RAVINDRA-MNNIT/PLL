@@ -77,4 +77,10 @@ public class FeeRecord {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
+
+    @Column(name = "offer_count")
+    private Integer offerCount;
+
+    @Column(name = "offer_description", length = 500)
+    private String offerDescription;
 }

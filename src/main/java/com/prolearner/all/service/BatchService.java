@@ -45,6 +45,7 @@ public class BatchService {
         batch.setCategory(request.category().trim());
         batch.setRoom(normalize(request.room()));
         batch.setBaseAmount(request.baseAmount());
+        batch.setOfferAmount(request.offerAmount());
         batch.setIsActive(request.isActive() == null || request.isActive());
         batch.setCreatedAt(OffsetDateTime.now());
 
@@ -61,7 +62,7 @@ public class BatchService {
         batch.setCategory(request.category().trim());
         batch.setRoom(normalize(request.room()));
         batch.setBaseAmount(request.baseAmount());
-
+        batch.setOfferAmount(request.offerAmount());
         if (request.isActive() != null) {
             batch.setIsActive(request.isActive());
         }

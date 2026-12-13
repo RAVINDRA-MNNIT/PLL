@@ -30,6 +30,9 @@ public record StudentFeeHistoryResponse(
     String paymentRemark,
 
     Long createdBy,
-    OffsetDateTime createdAt
+    OffsetDateTime createdAt,
+
+    Integer offerCount,
+    String offerDescription
 
 ) {}

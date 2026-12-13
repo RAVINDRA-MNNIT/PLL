@@ -251,7 +251,17 @@ window.StudentActionsUI = {
                             ${formatDate(r.tillDate)}<br>
                             <small>to</small><br>
                             ${formatDate(r.fromDate)}
-                            
+                        
+                            ${r.offerCount != null ? `
+                                <div class="offer-info">
+                                    <span class="offer-count">
+                                        ${escape(String(r.offerCount))}
+                                    </span>
+                                    <small>
+                                        ${escape(r.offerDescription?.trim() + "\nOffer applied")}
+                                    </small>
+                                </div>
+                            ` : ""}
                         </td>
                         <td>${r.paymentMode ?? "-"}</td>
                         ${
@@ -1017,19 +1027,21 @@ showUpdateStatus(currentStatus) {
         if (!confirm("As a student you cannot change anything like batch, seat, amount everything will be same as your previous fee record \n and only one month fees you can update. \n\n Do you want to want to continue?")) {
             return;
         }
+        const last = this.student?.lastFee;
+        const batch = findBatch(last.batchId);
+        const baseAmount = this.getBaseAmount(batch);
+        if (this.isEligibleForOffer()) {
+            const offerName = this.getConfigurations().OFFER_NAME;
+            alert(`Congratulations!, You are eligible for "${offerName}" offer.`);
+        }
         if (!this.confirmFeeUpdate()) {
             return;
         }
-
         const transactionId = prompt("Enter Transaction Id, \n\n !!!Make sure not to repeat previous transaction id, In case of duplicate transaction id, your registration might be cancel:");
         if (!transactionId || !transactionId.trim()) {
             alert("Transaction Id is required");
             return;
         }
-
-        const last = this.student?.lastFee;
-        const batch = findBatch(last.batchId);
-        const baseAmount = Number(batch.baseAmount ?? 0);
         const newTill = addOneMonth(last.tillDate);
         const allowedDiscount = this.student?.allowedDiscount ?? 0;
         const totalFee = ((calculateTotalFee(baseAmount, 30) + (last.pendingAmount ?? 0)) - allowedDiscount);
@@ -1045,7 +1057,8 @@ showUpdateStatus(currentStatus) {
             discount: allowedDiscount ?? 0,
             paymentMode: "ONLINE",
             transactionId: transactionId,
-            requestedBy: Session.getUserId()
+            requestedBy: Session.getUserId(),
+            offerRedeemed: this.isEligibleForOffer(),
         };
 
         try {
@@ -1053,6 +1066,27 @@ showUpdateStatus(currentStatus) {
             alert("Fee request submitted successfully.");
         } catch (error) {
             alert(error.message || "Something went wrong.");
+        }
+    },
+
+    isEligibleForOffer() {
+        if (this.getConfigurations().ENABLE_OFFER ?? false) {
+            const last = this.student?.lastFee;
+            const offerEndDate = this.getConfigurations().OFFER_END_DATE;
+            const offerStartDate = this.getConfigurations().OFFER_START_DATE;
+            const offerValidityMonths = this.getConfigurations().OFFER_VALIDITY_MONTHS;
+            if ((last.tillDate >= offerStartDate) && (last.tillDate <= offerEndDate) && (last.offerCount < offerValidityMonths)) {
+                return true;
+            } else return ((last.offerCount < offerValidityMonths) && last.offerCount > 0);
+        }
+        return false;
+    },
+
+    getBaseAmount(batch) {
+        if (this.isEligibleForOffer()){
+            return Number(batch.offerAmount ?? 0);
+        } else {
+            return Number(batch.baseAmount ?? batch.base_amount ?? 0);
         }
     },
 
@@ -1132,7 +1166,7 @@ showUpdateStatus(currentStatus) {
     confirmFeeUpdate() {
         const last = this.student?.lastFee;
         const batch = findBatch(last.batchId);
-        const baseAmount = Number(batch.baseAmount ?? 0);
+        const baseAmount = this.getBaseAmount(batch);
         const newTill = addOneMonth(last.tillDate);
         const allowedDiscount = this.student?.allowedDiscount ?? 0;
         const totalFee = ((calculateTotalFee(baseAmount, 30) + (last.pendingAmount ?? 0)) - allowedDiscount);

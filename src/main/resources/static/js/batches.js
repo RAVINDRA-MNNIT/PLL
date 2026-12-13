@@ -154,6 +154,9 @@ const BatchManager = {
         const amount = batch.baseAmount == null || batch.baseAmount === ""
             ? "—"
             : `₹${Number(batch.baseAmount).toLocaleString("en-IN")}`;
+        const offer_amount = batch.offerAmount == null || batch.offerAmount === ""
+            ? "—"
+            : `₹${Number(batch.offerAmount).toLocaleString("en-IN")}`;
 
         return `
         <tr>
@@ -163,6 +166,7 @@ const BatchManager = {
             <td>${this.escape(batch.category)}</td>
             <td>${this.escape(batch.room)}</td>
             <td>${amount}</td>
+            <td>${offer_amount}</td>
             <td>
                 <span class="batch-status ${active ? "active" : "inactive"}">
                     ${statusText}
@@ -244,6 +248,7 @@ const BatchManager = {
         document.getElementById("editBatchCategory").value = batch.category ?? "";
         document.getElementById("editBatchRoom").value = batch.room ?? "";
         document.getElementById("editBaseAmount").value = batch.baseAmount ?? "";
+        document.getElementById("editOfferAmount").value = batch.offerAmount ?? "";
 
         const active = batch.isActive !== false;
         document.getElementById("batchActive").checked = active;
@@ -280,6 +285,9 @@ const BatchManager = {
             baseAmount: document.getElementById("editBaseAmount").value === ""
                 ? null
                 : Number(document.getElementById("editBaseAmount").value),
+            offerAmount: document.getElementById("editOfferAmount").value === ""
+                ? null
+                : Number(document.getElementById("editOfferAmount").value),
             isActive: document.querySelector(
                 'input[name="batchStatus"]:checked'
             )?.value === "true"
@@ -356,6 +364,7 @@ const BatchManager = {
         const alias = document.getElementById("editBatchAlias").value.trim();
         const category = document.getElementById("editBatchCategory").value;
         const baseAmount = document.getElementById("editBaseAmount").value.trim();
+        const offerAmount = document.getElementById("editOfferAmount").value.trim();
         const batchId = document.getElementById("editBatchId").value;
         if (!name) {
             return "Batch Name is required.";
@@ -377,6 +386,10 @@ const BatchManager = {
 
         if (!/^\d+(\.\d{1,2})?$/.test(baseAmount)) {
             return "Base Amount can have maximum 2 decimal places.";
+        }
+
+        if (Number(offerAmount) >= Number(baseAmount)) {
+            return "Offer Amount cannot be greater than or equal to base amount.";
         }
 
         const duplicateName = this.batches.some(batch => {

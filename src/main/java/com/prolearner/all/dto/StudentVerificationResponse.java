@@ -36,7 +36,7 @@ public class StudentVerificationResponse {
 
     private LocalDate fromDate;
     private LocalDate tillDate;
-
+    private Integer offerCount;
     private String enrollmentStatus;
 
     private Long pendingCount;
@@ -61,6 +61,7 @@ public class StudentVerificationResponse {
             String paymentRemark,
             LocalDate fromDate,
             LocalDate tillDate,
+            Integer offerCount,
             String enrollmentStatus
     ) {
         this.studentId = studentId;
@@ -86,7 +87,7 @@ public class StudentVerificationResponse {
 
         this.fromDate = fromDate;
         this.tillDate = tillDate;
-
+        this.offerCount = offerCount;
         this.enrollmentStatus = enrollmentStatus;
     }
 }

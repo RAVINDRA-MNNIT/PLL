@@ -233,7 +233,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
         ar.transaction_id AS "transactionId",
         ar.remarks AS "remarks",
         ar.adjustment_amount AS "adjustmentAmount",
-
+        ar.offer_redeemed AS "offerRedeemed",
 
         -- =================================================
         -- LAST FEE RECORD
@@ -253,7 +253,8 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
         last_fee.created_at AS "lastFeeCreatedAt",
         last_fee.payment_mode AS "lastFeePaymentMode",
         last_fee.transaction_id AS "lastFeeTransactionId",
-        last_fee.remarks AS "lastFeeRemarks"
+        last_fee.remarks AS "lastFeeRemarks",
+        last_fee.offer_count AS "offerCount"
 
     FROM library.approval_requests ar
 

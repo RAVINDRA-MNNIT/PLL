@@ -67,4 +67,22 @@ public class ConfigurationDTO {
 
     @JsonProperty("STUDENT_CANCEL_PENDING_REQUEST_ENABLE")
     private Boolean studentCancelPendingRequestEnable;
+
+    @JsonProperty("EXEMPT_WEEKEND")
+    private Boolean exemptWeekend;
+
+    @JsonProperty("ENABLE_OFFER")
+    private Boolean enableOffer;
+
+    @JsonProperty("OFFER_NAME")
+    private String offerName;
+
+    @JsonProperty("OFFER_START_DATE")
+    private String offerStartDate;
+
+    @JsonProperty("OFFER_END_DATE")
+    private String offerEndDate;
+
+    @JsonProperty("OFFER_VALIDITY_MONTHS")
+    private String offerValidityMonths;
 }

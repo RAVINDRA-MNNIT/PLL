@@ -9,6 +9,7 @@ window.FeeForm = {
     currentBatchId: null,
     requestedBy: null,
     availableBalance: null,
+    lastOfferCount: null,
 
     setStudent(id) {
         this.studentId = id;
@@ -150,8 +151,7 @@ window.FeeForm = {
     // -------------------------
     // Membership
     // -------------------------
-
-
+    this.lastOfferCount = data.offerCount ?? 0;
     if (FeeForm.isEdit()) {
         this.currentFrom = data.lastFeeFromDate;
         this.currentTill = data.lastFeeTillDate;
@@ -266,6 +266,7 @@ window.FeeForm = {
             onlineAmount: (paymentMode === "BOTH") ? Number(document.getElementById("onlineAmount").value || 0) : 0,
             transactionId: document.getElementById("transactionId")?.value.trim() || null,
             remarks: document.getElementById("paymentRemarks")?.value.trim() || null,
+            offerRedeemed: this.isEligibleForOffer(),
             requestedBy: this.isEdit() ? this.requestedBy : Session.getUserId()
         };
         if(checkIsPastDate(document.getElementById("tillDate").value)) {
@@ -347,7 +348,7 @@ window.FeeForm = {
             document.getElementById("submittedAmount").value = "";
             return;
         }
-        const baseAmount = Number(batch.baseAmount ?? batch.base_amount ?? 0);
+        const baseAmount = this.getBaseAmount(batch);
         if (!baseAmount || !fromDate || !tillDate) {
             submittedAmount.value = 0;
             FeeForm.calculateSplitPayment();
@@ -388,6 +389,37 @@ window.FeeForm = {
         if (!cashAmount) return;
 
         cashAmount.value = Math.max(0, submittedAmount - onlineAmount);
+    },
+
+    isEligibleForOffer() {
+        if (getConfigurations().ENABLE_OFFER ?? false) {
+            const fromDate = document.getElementById("fromDate")?.value;
+            const tillDate = document.getElementById("tillDate")?.value;
+            if (getDateDifferenceInDays(fromDate, tillDate) > 31){
+                return false;
+            }
+            const offerEndDate = getConfigurations().OFFER_END_DATE;
+            const offerStartDate = getConfigurations().OFFER_START_DATE;
+            const offerValidityMonths = getConfigurations().OFFER_VALIDITY_MONTHS;
+            if ((fromDate >= offerStartDate) && (fromDate <= offerEndDate) && (this.lastOfferCount < offerValidityMonths))  {
+                return true;
+            } else return ((this.lastOfferCount < offerValidityMonths) && this.lastOfferCount > 0) && this.currentTill === fromDate;
+        }
+        return false;
+    },
+
+    getBaseAmount(batch) {
+        if (this.isEligibleForOffer()){
+            const offerName = getConfigurations().OFFER_NAME;
+            showSuccessMessage(`
+                <strong>Congratulations!</strong>
+                This student is eligible for <strong>${escape(offerName)}</strong>.
+            `);
+            return Number(batch.offerAmount ?? 0);
+        } else {
+            clearFormMessage();
+            return Number(batch.baseAmount ?? batch.base_amount ?? 0);
+        }
     }
 };
 
@@ -601,13 +633,24 @@ function validateFeeForm() {
 
 function showFormMessage(messages) {
     const box = document.getElementById("feeMessage");
+    box.className = "form-message";
     box.innerHTML = `
         <strong>Please correct the following:</strong>
         <ul>
-            ${messages.map(m => `<li>${m}</li>`).join("")}
+            ${messages.map(m => `<li>${this.escape(m)}</li>`).join("")}
         </ul>
     `;
     box.style.display = "block";
+}
+
+function showSuccessMessage(message) {
+    const box = document.getElementById("feeMessage");
+    box.className = "form-message success";
+    box.innerHTML = `
+        <i class="fa-solid fa-circle-check"></i>
+        <span>${message}</span>
+    `;
+    box.style.display = "flex";
 }
 
 function clearFormMessage() {

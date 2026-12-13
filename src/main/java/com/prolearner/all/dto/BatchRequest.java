@@ -7,6 +7,7 @@ public record BatchRequest(
         String category,
         String room,
         BigDecimal baseAmount,
+        BigDecimal offerAmount,
         Boolean isActive
 ) {
 }

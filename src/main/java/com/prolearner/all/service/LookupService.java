@@ -56,6 +56,12 @@ public class LookupService {
         dto.setPageSorting(configs.get("PAGE_SORTING"));
         dto.setUpdateFullDetail(Boolean.parseBoolean(configs.get("UPDATE_FULL_DETAIL")));
         dto.setDaysBeforeNextFeeSubmit(Integer.parseInt(configs.get("DAYS_BEFORE_NEXT_FEE_SUBMIT")));
+        dto.setExemptWeekend(Boolean.parseBoolean(configs.get("EXEMPT_WEEKEND")));
+        dto.setEnableOffer(Boolean.parseBoolean(configs.get("ENABLE_OFFER")));
+        dto.setOfferName(configs.get("OFFER_NAME"));
+        dto.setOfferStartDate(configs.get("OFFER_START_DATE"));
+        dto.setOfferEndDate(configs.get("OFFER_END_DATE"));
+        dto.setOfferValidityMonths(configs.get("OFFER_VALIDITY_MONTHS"));
 
         // Manager
         dto.setOnlineAdmissionEnabled(Boolean.parseBoolean(configs.get("ONLINE_ADMISSION_ENABLED")));
@@ -104,6 +110,7 @@ public class LookupService {
                     map.put("category", batch.getCategory());
                     map.put("room", batch.getRoom());
                     map.put("baseAmount", batch.getBaseAmount());
+                    map.put("offerAmount", batch.getOfferAmount());
                     map.put("isActive", batch.getIsActive());
                     return map;
                 })

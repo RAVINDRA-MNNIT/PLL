@@ -369,3 +369,34 @@ td {
 .remarks {
     white-space: pre-line;
 }
+
+.offer-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    box-sizing: border-box;
+    gap: 3px;
+    margin-top: 8px;
+    padding: 6px 8px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    color: #166534;
+    text-align: center;
+}
+
+.offer-count {
+    font-size: 12px;
+    font-weight: 700;
+    background: #dcfce7;
+    padding: 3px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.offer-info small {
+    font-size: 11px;
+    font-weight: 600;
+}

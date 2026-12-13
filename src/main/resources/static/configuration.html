@@ -101,7 +101,9 @@
                 <i class="fa-solid fa-sliders"></i>
                 Application Settings
             </h2>
+
             <div class="settings-list">
+
                 <div class="setting-row">
                     <label>Update Full Student Details</label>
                     <label class="switch">
@@ -109,7 +111,63 @@
                         <span class="slider"></span>
                     </label>
                 </div>
+
+                <!-- Enable Offer -->
+                <div class="setting-row">
+                    <label>Exempt Weekend(Saturday and Sunday)</label>
+                    <label class="switch">
+                        <input id="exemptWeekend" type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- Enable Offer -->
+                <div class="setting-row">
+                    <label>Enable Offer</label>
+                    <label class="switch">
+                        <input id="enableOffer" type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- Offer Fields -->
+                <div id="offerFields" class="offer-fields" hidden>
+
+                    <!-- Offer Name -->
+                    <div class="form-group">
+                        <label for="offerName">Offer Name</label>
+                        <input
+                                type="text"
+                                id="offerName"
+                                maxlength="100"
+                                placeholder="Enter offer name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="offerStartDate">Offer Start Date</label>
+                        <input type="date" id="offerStartDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="offerEndDate">Offer End Date</label>
+                        <input type="date" id="offerEndDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="offerValidityMonths">
+                            Offer Validity (Months)
+                        </label>
+                        <input
+                                type="number"
+                                id="offerValidityMonths"
+                                min="1"
+                                step="1"
+                                placeholder="Enter months">
+                    </div>
+
+                </div>
             </div>
+
             <div class="page-actions">
                 <button id="saveGeneralBtn" class="primary-btn">
                     Save General Settings

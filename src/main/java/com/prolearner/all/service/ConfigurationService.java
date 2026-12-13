@@ -18,7 +18,6 @@ public class ConfigurationService {
     }
 
     public void saveGeneralConfiguration(ConfigurationDTO configuration) {
-
         update("LIBRARY_NAME", configuration.getLibraryName());
         update("FINE_PER_DAY", String.valueOf(configuration.getFinePerDay()));
         update("DAYS_FOR_EXPIRE", String.valueOf(configuration.getDaysForExpire()));
@@ -28,6 +27,12 @@ public class ConfigurationService {
         update("MINIMUM_DAYS_FOR_DATE_ADJUSTMENT", String.valueOf(configuration.getMinimumDaysForDateAdjustment()));
         update("PAGE_SORTING", configuration.getPageSorting());
         update("UPDATE_FULL_DETAIL", String.valueOf(configuration.getUpdateFullDetail()));
+        update("EXEMPT_WEEKEND", String.valueOf(configuration.getExemptWeekend()));
+        update("ENABLE_OFFER", String.valueOf(configuration.getEnableOffer()));
+        update("OFFER_NAME", String.valueOf(configuration.getOfferName()));
+        update("OFFER_START_DATE", String.valueOf(configuration.getOfferStartDate()));
+        update("OFFER_END_DATE", String.valueOf(configuration.getOfferEndDate()));
+        update("OFFER_VALIDITY_MONTHS", String.valueOf(configuration.getOfferValidityMonths()));
     }
 
     public void saveManagerConfiguration(ConfigurationDTO configuration) {
@@ -105,6 +110,12 @@ public class ConfigurationService {
                         .orElseThrow(() -> new RuntimeException("Configuration not found"))
                         .getValue()
         );
+    }
+
+    public String getOfferName() {
+        return configurationRepo.findByProperty("OFFER_NAME")
+                        .orElseThrow(() -> new RuntimeException("Configuration not found"))
+                        .getValue();
     }
 
     @Transactional

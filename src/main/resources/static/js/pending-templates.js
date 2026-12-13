@@ -21,6 +21,7 @@ window.PendingTemplates = {
     },
 
     admissionRow(item, actions) {
+        const offerName = getConfigurations().OFFER_NAME;
         return `
             <tr>
                 <td>${item.requestId}</td>
@@ -38,6 +39,16 @@ window.PendingTemplates = {
                     ${item.paymentMode !== "BOTH" ? "" : (item.cashAmount != null && item.cashAmount !== "" ? `<br>Cash: ₹${item.cashAmount}` : "")}
                     ${item.paymentMode !== "BOTH" ? "" : (item.onlineAmount != null && item.onlineAmount !== "" ? `<br>Online: ₹${item.onlineAmount}` : "")}
                     ${item.transactionId ? `<br>${item.transactionId}` : ""}
+                    ${(item.offerRedeemed != null && item.offerRedeemed === true) ? `
+                        <div class="offer-info">
+                            <span class="offer-count">
+                                ${escape(offerName)}
+                            </span>
+                            <small>
+                                ${escape("Offer applied")}
+                            </small>
+                        </div>
+                    ` : ""}
                 </td>
                 <td>₹${item.discount ?? 0}</td>
                 <td>₹${item.pendingAmount ?? 0}</td>
@@ -70,7 +81,8 @@ window.PendingTemplates = {
     feeRow(item, actions)
 
  {
-        return `
+     const offerName = getConfigurations().OFFER_NAME;
+     return `
             <tr>
                 <td>${item.requestId}</td>
                 <td>
@@ -92,6 +104,16 @@ window.PendingTemplates = {
                     ${item.paymentMode !== "BOTH" ? "" : (item.cashAmount != null && item.cashAmount !== "" ? `<br>Cash: ₹${item.cashAmount}` : "")}
                     ${item.paymentMode !== "BOTH" ? "" : (item.onlineAmount != null && item.onlineAmount !== "" ? `<br>Online: ₹${item.onlineAmount}` : "")}
                     ${item.transactionId ? `<br>${item.transactionId}` : ""}
+                    ${(item.offerRedeemed != null && item.offerRedeemed === true) ? `
+                        <div class="offer-info">
+                            <span class="offer-count">
+                                ${escape(offerName)}
+                            </span>
+                            <small>
+                                ${escape("Offer applied")}
+                            </small>
+                        </div>
+                    ` : ""}
                 </td>
                 <td>₹${item.discount ?? 0}</td>
                 <td>₹${item.pendingAmount ?? 0}</td>

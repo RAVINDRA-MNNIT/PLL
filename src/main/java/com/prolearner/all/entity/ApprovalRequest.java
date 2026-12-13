@@ -191,4 +191,7 @@ public class ApprovalRequest {
     @Column(name = "adjustment_amount", precision = 12, scale = 2)
     private BigDecimal adjustmentAmount = BigDecimal.ZERO;
 
+    @Column(name = "offer_redeemed", nullable = true)
+    private Boolean offerRedeemed;
+
 }

@@ -22,5 +22,6 @@ public record StudentListItem(
         String paymentRemark,
         LocalDate fromDate,
         LocalDate tillDate,
+        Integer offerCount,
         String enrollmentStatus
 ) {}

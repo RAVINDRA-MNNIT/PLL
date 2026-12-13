@@ -520,3 +520,44 @@
 .danger-btn:hover {
     background: #bb2d3b;
 }
+
+.offer-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    padding: 16px;
+    margin-top: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.offer-fields[hidden] {
+    display: none;
+}
+
+.offer-fields .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.offer-fields .form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.offer-fields input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .offer-fields {
+        grid-template-columns: 1fr;
+    }
+}

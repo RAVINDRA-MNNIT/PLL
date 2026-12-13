@@ -81,6 +81,19 @@ const Configurations = {
         document.getElementById("resetConfigurationBtn")?.addEventListener("click", () => this.resetConfiguration());
         document.getElementById("resetSeatsBtn")?.addEventListener("click", () => this.resetSeats());
         document.getElementById("clearTransactionsBtn")?.addEventListener("click", () => this.clearTransactions());
+        const enableOffer = document.getElementById("enableOffer");
+        const offerFields = document.getElementById("offerFields");
+
+        enableOffer.addEventListener("change", () => {
+            offerFields.hidden = !enableOffer.checked;
+
+            if (!enableOffer.checked) {
+                document.getElementById("offerStartDate").value = "";
+                document.getElementById("offerStartDate").value = "";
+                document.getElementById("offerEndDate").value = "";
+                document.getElementById("offerName").value = "";
+            }
+        });
     },
 
     loadConfigurations() {
@@ -106,6 +119,14 @@ const Configurations = {
         document.getElementById("studentAddComplaint").checked = config.STUDENT_ADD_COMPLAINT_ENABLE;
         document.getElementById("studentViewPendingApproval").checked = config.STUDENT_VIEW_PENDING_APPROVAL_ENABLE;
         document.getElementById("studentCancelPendingRequest").checked = config.STUDENT_CANCEL_PENDING_REQUEST_ENABLE;
+        document.getElementById("exemptWeekend").checked = config.EXEMPT_WEEKEND;
+        document.getElementById("enableOffer").checked = config.ENABLE_OFFER;
+        document.getElementById("offerName").value = config.OFFER_NAME;
+        document.getElementById("offerStartDate").value = config.OFFER_START_DATE;
+        document.getElementById("offerEndDate").value = config.OFFER_END_DATE;
+        document.getElementById("offerValidityMonths").value = config.OFFER_VALIDITY_MONTHS;
+        const offerFields = document.getElementById("offerFields");
+        offerFields.hidden = !config.ENABLE_OFFER;
     },
 
     async createUser(user) {
@@ -277,6 +298,11 @@ const Configurations = {
         const pageLimit = document.getElementById("pageLimit").value;
         const minimumDaysForDateAdjustment = document.getElementById("minimumDaysForDateAdjustment").value;
         const pageSorting = document.querySelector('input[name="pageSorting"]:checked')?.value;
+        const enableOffer = document.getElementById("enableOffer").checked;
+        var offerName = "";
+        var offerStartDate = "";
+        var offerEndDate = "";
+        var offerValidityMonths = "";
 
         if (!libraryName) {
             return alert("Library name is required.");
@@ -297,11 +323,44 @@ const Configurations = {
             return alert("Page limit is required.");
         }
         if (!minimumDaysForDateAdjustment) {
-            return alert("Minimum days criteria for date adjustment.")
+            return alert("Minimum days criteria for date adjustment.");
         }
         if (!pageSorting) {
             return alert("Please select page sorting.");
         }
+        if (enableOffer) {
+            offerStartDate = document.getElementById("offerStartDate").value;
+            offerEndDate = document.getElementById("offerEndDate").value;
+            offerValidityMonths = document.getElementById("offerValidityMonths").value;
+            offerName = document.getElementById("offerName").value;
+
+            if (!offerName) {
+                return alert("Offer name is required");
+            }
+
+            if (!offerStartDate) {
+                return alert("Offer start date is required");
+            }
+
+            if (!offerEndDate) {
+                return alert("Offer end date is required");
+            }
+
+            if (offerEndDate < offerStartDate) {
+                return alert("Offer end date cannot be earlier than offer start date");
+            }
+
+            if (!offerValidityMonths.trim()) {
+                return alert("Offer validity months is required");
+            }
+
+            const validityMonths = Number(offerValidityMonths);
+
+            if (!Number.isInteger(validityMonths) || validityMonths <= 0) {
+                return alert("Offer validity months must be a positive whole number");
+            }
+        }
+
         const configuration = {
             LIBRARY_NAME: libraryName,
             FINE_PER_DAY: Number(finePerDay),
@@ -311,7 +370,13 @@ const Configurations = {
             PAGE_LIMIT: Number(pageLimit),
             MINIMUM_DAYS_FOR_DATE_ADJUSTMENT: Number(minimumDaysForDateAdjustment),
             PAGE_SORTING: pageSorting,
-            UPDATE_FULL_DETAIL: document.getElementById("updateFullDetail").checked
+            UPDATE_FULL_DETAIL: document.getElementById("updateFullDetail").checked,
+            EXEMPT_WEEKEND: document.getElementById("exemptWeekend").checked,
+            ENABLE_OFFER: enableOffer,
+            OFFER_NAME: offerName,
+            OFFER_START_DATE: offerStartDate,
+            OFFER_END_DATE: offerEndDate,
+            OFFER_VALIDITY_MONTHS: offerValidityMonths
         };
         try {
             await Api.put(Endpoints.admin.saveGeneralConfiguration, configuration);

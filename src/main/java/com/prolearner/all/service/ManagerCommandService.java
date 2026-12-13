@@ -251,6 +251,7 @@ public class ManagerCommandService {
         request.setRemarks(body.getRemarks());
         // ENROLLMENT
         request.setEnrollmentStatus(body.getEnrollmentStatus());
+        request.setOfferRedeemed(body.getOfferRedeemed());
         // SAVE REQUEST
         if (batchService.requiresSeat(request.getBatchId())) {
             seatService.updateSeat(previousSeatId, body.getSeatId(), request.getStudentId());
@@ -315,6 +316,7 @@ public class ManagerCommandService {
         request.setOnlineAmount(body.getOnlineAmount());
         request.setTransactionId(body.getTransactionId());
         request.setRemarks(body.getRemarks());
+        request.setOfferRedeemed(body.getOfferRedeemed());
         
         return handleCommonRequestParamForUpdate(request, type, body.getStudentId(), userId, role ,isUpdateRequest);
     }

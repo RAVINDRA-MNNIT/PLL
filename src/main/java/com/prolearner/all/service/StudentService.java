@@ -283,7 +283,9 @@ public class StudentService {
                     fee.getTransactionId(),
                     fee.getRemarks(),
                     fee.getCreatedBy(),
-                    fee.getCreatedAt()
+                    fee.getCreatedAt(),
+                    fee.getOfferCount(),
+                    fee.getOfferDescription()
             );
         }
 
@@ -382,7 +384,9 @@ public class StudentService {
                         fee.getTransactionId(),
                         fee.getRemarks(),
                         fee.getCreatedBy(),
-                        fee.getCreatedAt()
+                        fee.getCreatedAt(),
+                        fee.getOfferCount(),
+                        fee.getOfferDescription()
                 ))
                 .toList();
     }

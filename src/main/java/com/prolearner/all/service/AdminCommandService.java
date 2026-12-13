@@ -74,6 +74,11 @@ public class AdminCommandService {
         if (body.getFromDate().isBefore(tillDate)) {
             throw new IllegalStateException("Membership from date should not be before last fees due date");
         }
+        String offerName = configurationService.getOfferName();
+
+        Integer nextOfferCount = Boolean.TRUE.equals(body.getOfferRedeemed())
+                ? (lastFee.getOfferCount() == null ? 0 : lastFee.getOfferCount()) + 1
+                : 0;
         FeeRecord fee = FeeRecord.builder()
                 .studentId(studentId)
                 .batchId(body.getBatchId())
@@ -90,6 +95,8 @@ public class AdminCommandService {
                 .remarks(body.getRemarks())
                 .createdBy(adminId)
                 .createdAt(OffsetDateTime.now())
+                .offerCount(nextOfferCount)
+                .offerDescription(offerName)
                 .build();
 
         if (batchService.requiresSeat(body.getBatchId())) {
@@ -152,6 +159,9 @@ public class AdminCommandService {
         r.setReviewedAt(OffsetDateTime.now());
 
         if (RequestType.ADMISSION.equals(r.getRequestType())) {
+            String offerName = configurationService.getOfferName();
+
+            Integer nextOfferCount = Boolean.TRUE.equals(r.getOfferRedeemed()) ? 1 : 0;
             Students student = Students.builder()
                     .studentId(r.getStudentId())
                     .fullName(r.getFullName())
@@ -194,6 +204,8 @@ public class AdminCommandService {
                     .remarks(r.getRemarks())
                     .createdBy(adminId)
                     .createdAt(OffsetDateTime.now())
+                    .offerCount(nextOfferCount)
+                    .offerDescription(offerName)
                     .build();
 
                     fee = feeRecordRepository.save(fee);
@@ -234,6 +246,9 @@ public class AdminCommandService {
                         student.setAllowedDiscount(BigDecimal.valueOf(0));
                     }
                 }
+                String offerName = configurationService.getOfferName();
+
+                Integer nextOfferCount = Boolean.TRUE.equals(r.getOfferRedeemed()) ? (lastFee.getOfferCount() == null ? 0 : lastFee.getOfferCount()) + 1 : 0;
                 FeeRecord fee = FeeRecord.builder()
                         .studentId(studentId)
                         .batchId(r.getBatchId())
@@ -250,6 +265,8 @@ public class AdminCommandService {
                         .remarks(r.getRemarks())
                         .createdBy(adminId)
                         .createdAt(OffsetDateTime.now())
+                        .offerCount(nextOfferCount)
+                        .offerDescription(offerName)
                         .build();
 
                 if (batchService.requiresSeat(r.getBatchId())) {
@@ -490,7 +507,8 @@ public class AdminCommandService {
     public Students admissionSubmit(PendingRequestDTO body,
                                     Long studentId,
                                     Long adminId) {
-
+        String offerName = configurationService.getOfferName();
+        Integer nextOfferCount = Boolean.TRUE.equals(body.getOfferRedeemed()) ? 1 : 0;
         Students student = Students.builder()
                 .studentId(studentId)
                 .fullName(body.getFullName())
@@ -533,6 +551,8 @@ public class AdminCommandService {
                 .remarks(body.getRemarks())
                 .createdBy(adminId)
                 .createdAt(OffsetDateTime.now())
+                .offerCount(nextOfferCount)
+                .offerDescription(offerName)
                 .build();
 
         fee = feeRecordRepository.save(fee);
