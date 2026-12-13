@@ -653,14 +653,58 @@ function isWithinBatchTiming(timing, currentTime = new Date()) {
 }
 
 function getBatchTimingIssue(student) {
-    const batchAlias = String(student.batchAlias ?? "").trim();
+    let batchAlias = String(student.batchAlias ?? "").trim();
+
     if (!batchAlias) {
         return null;
     }
-    if (!isWithinBatchTiming(batchAlias)) {
-        return batchAlias;
+    const isWeekend = true//[0, 6].includes(new Date().getDay());
+
+    if (getConfigurations().EXEMPT_WEEKEND && isWeekend) {
+        const fullDayBatch = getBatches().find(
+            batch => batch.category?.toUpperCase() === "FULL DAY"
+        );
+
+        if (fullDayBatch) {
+            const fullDayTimings = this.parseBatchTimings(fullDayBatch.batchAlias);
+
+            if (fullDayTimings.length) {
+                const start = fullDayTimings.reduce((a, b) =>
+                    this.timeToMinutes(a.start) < this.timeToMinutes(b.start) ? a : b
+                );
+
+                const end = fullDayTimings.reduce((a, b) =>
+                    this.timeToMinutes(a.end) > this.timeToMinutes(b.end) ? a : b
+                );
+
+                const fullDayRange = `${start.start} – ${end.end}`;
+
+                const originalTimings = this.parseBatchTimings(batchAlias);
+
+                const additionalTimings = originalTimings.filter(original => {
+                    const originalStart = this.timeToMinutes(original.start);
+                    const originalEnd = this.timeToMinutes(original.end);
+
+                    const fullStart = this.timeToMinutes(start.start);
+                    const fullEnd = this.timeToMinutes(end.end);
+
+                    // Overnight timing must always be retained
+                    if (originalStart > originalEnd) {
+                        return true;
+                    }
+
+                    // Remove timings completely covered by FULL DAY
+                    return originalStart < fullStart || originalEnd > fullEnd;
+                });
+
+                batchAlias = [
+                    `${start.start} – ${end.end}`,
+                    ...additionalTimings.map(t => `${t.start} – ${t.end}`)
+                ].join(", ");
+            }
+        }
     }
-    return null;
+    return !this.isWithinBatchTiming(batchAlias) ? batchAlias : null;
 }
 
 function escape(value) {
