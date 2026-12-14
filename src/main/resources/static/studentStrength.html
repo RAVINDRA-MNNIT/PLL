@@ -40,6 +40,17 @@
         <!-- Push everything after this to the right -->
         <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
 
+            <div id="enrollmentFilterSection" class="sort-section" style="display:none;">
+                <label for="enrollmentFilter">Status</label>
+                <select id="enrollmentFilter"
+                        onchange="Strength.filterByEnrollment(this.value)">
+                    <option value="">All Status</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="EXPIRED">Expired</option>
+                    <option value="OUTDATED">Outdated</option>
+                </select>
+            </div>
+
             <div id="roomFilterSection" class="sort-section" style="display:none;">
                 <label for="roomFilter">Room</label>
                 <select id="roomFilter"

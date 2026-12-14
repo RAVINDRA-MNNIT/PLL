@@ -4,6 +4,7 @@ const Strength = {
     activeTab: "overall",
     selectedRoom: "",
     selectedSort: "",
+    selectedStatus:"",
 
     async load() {
         const container = document.getElementById("strengthContainer");
@@ -55,6 +56,8 @@ const Strength = {
         sortSection.style.display = "none";
         const roomFilterSection = document.getElementById("roomFilterSection");
         roomFilterSection.style.display = "none";
+        const enrollmentFilter = document.getElementById("enrollmentFilterSection");
+        enrollmentFilter.style.display = "none";
 
         const availableSection = container.querySelector("#summaryItemId");
         tabs.forEach(tab => {
@@ -71,38 +74,34 @@ const Strength = {
                 // Reset summary visibility
                 summary.style.display = "flex";
                 availableSection.style.display = "flex";
+                sortSection.style.display = "none";
+                roomFilterSection.style.display = "none";
+                enrollmentFilter.style.display = "none";
                 switch (tab.dataset.tab) {
                     case "overall":
                         this.activeTab = "overall";
-                        availableSection.style.display = "none";
-                        sortSection.style.display = "none";
-                        roomFilterSection.style.display = "none";
                         await this.loadOverall();
                         break;
                     case "fullday":
                         this.activeTab = "fullday";
-                       sortSection.style.display = "";
+                        sortSection.style.display = "";
                         roomFilterSection.style.display = "";
+                        enrollmentFilter.style.display = "";
                         await this.loadFullDay();
                         break;
                     case "room1":
                         this.activeTab = "room1";
-                       sortSection.style.display = "";
-                        roomFilterSection.style.display = "none";
+                        sortSection.style.display = "";
                         await this.loadRoom1();
                         break;
                     case "room2":
                         this.activeTab = "room2";
                         summary.style.display = "none";
-                        sortSection.style.display = "none";
-                        roomFilterSection.style.display = "none";
                         await this.loadRoom2();
                         break;
                     case "room3":
                         this.activeTab = "room3";
                         summary.style.display = "none";
-                        sortSection.style.display = "none";
-                        roomFilterSection.style.display = "none";
                         await this.loadRoom3();
                         break;
                 }
@@ -219,6 +218,7 @@ const Strength = {
             // Reset both filter values
             this.selectedRoom = "";
             this.selectedSort = "";
+            this.selectedStatus = "";
 
             // Reset Room dropdown
             const roomFilter = document.getElementById("roomFilter");
@@ -230,6 +230,12 @@ const Strength = {
             const sortFilter = document.getElementById("strengthSort");
             if (sortFilter) {
                 sortFilter.value = "";
+            }
+
+            // Reset Room dropdown
+            const enrollmentFilter = document.getElementById("enrollmentFilter");
+            if (enrollmentFilter) {
+                enrollmentFilter.value = "";
             }
 
             // Populate dynamic room options
@@ -306,6 +312,12 @@ const Strength = {
             if (sortFilter) {
                 sortFilter.value = "";
             }
+
+            const enrollmentFilter = document.getElementById("enrollmentFilter");
+            if (enrollmentFilter) {
+                enrollmentFilter.value = "";
+            }
+
             this.renderRoom1(this.room1Data);
         } catch (e) {
             alert(e.message ?? "Unable to load Full Day.");
@@ -543,6 +555,11 @@ const Strength = {
         this.applyFullDayFilters();
     },
 
+    filterByEnrollment(status) {
+        this.selectedStatus = status;
+        this.applyFullDayFilters();
+    },
+
     applyFullDayFilters() {
         const data = this.fullDayData;
 
@@ -559,7 +576,15 @@ const Strength = {
             );
         }
 
-        // 2. Apply sorting
+        // 2. Apply Status filter
+        if (this.selectedStatus) {
+            students = students.filter(student =>
+                String(student.status ?? "")
+                    .trim().toLowerCase() === this.selectedStatus.toLowerCase()
+            );
+        }
+
+        // 3. Apply sorting
         if (this.selectedSort) {
             switch (this.selectedSort) {
                 case "studentId":
