@@ -662,3 +662,33 @@
     background: var(--card);
     color: var(--text);
 }
+
+.batch-status-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.batch-status-filter button {
+    white-space: nowrap;
+}
+
+.batch-status-filter .secondary-btn {
+    background: #64748b;
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.batch-status-filter .secondary-btn:hover {
+    background: #475569;
+}
+
+@media (max-width: 768px) {
+    .batch-status-filter {
+        width: 100%;
+    }
+}

@@ -55,10 +55,29 @@
             <i class="fa-solid fa-layer-group"></i>
             Existing Batches
         </h2>
+
         <div class="batch-status-filter">
+
+            <button
+                    type="button"
+                    class="primary-btn"
+                    onclick="BatchManager.setOfferAmountDown()">
+                <i class="fa-solid fa-tags"></i>
+                Set ₹100 Down Offer
+            </button>
+
+            <button
+                    type="button"
+                    class="secondary-btn"
+                    onclick="BatchManager.resetOfferAmount()">
+                <i class="fa-solid fa-rotate-left"></i>
+                Reset Offer Amount
+            </button>
+
             <label for="batchStatusFilter">
                 Status
             </label>
+
             <select
                     id="batchStatusFilter"
                     onchange="BatchManager.filterByStatus(this.value)">
@@ -66,6 +85,7 @@
                 <option value="true">Active</option>
                 <option value="false">Inactive</option>
             </select>
+
             <button
                     type="button"
                     class="primary-btn batch-print-btn"
@@ -74,6 +94,7 @@
                 Print
             </button>
         </div>
+
         <p class="batch-count-text">
             Total Batches:
             <strong id="batchCount">0</strong>
@@ -215,7 +236,7 @@
                             type="text"
                             id="editBatchName"
                             maxlength="150"
-                            placeholder="Enter batch name"
+                            placeholder="Enter batch name, ex-2 (5 HRS) & NIGHT"
                             required>
 
                 </div>
@@ -238,7 +259,7 @@
                             type="text"
                             id="editBatchAlias"
                             maxlength="50"
-                            placeholder="Enter batch alias"
+                            placeholder="Enter batch alias, ex-12:00 PM – 05:00 PM, 10:00 PM – 06:00 AM"
                             required>
 
                 </div>

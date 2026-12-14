@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -377,5 +378,15 @@ public class AdminController {
         return ResponseEntity
                 .noContent()
                 .build();
+    }
+
+    @PutMapping("/batch/apply-default-offer-amount")
+    public Map<String, Object> applyDefaultOfferAmount() {
+        return batchService.applyDefaultOfferAmount();
+    }
+
+    @PutMapping("/batch/reset-offer-amount")
+    public Map<String, Object> resetOfferAmount() {
+        return batchService.resetOfferAmount();
     }
 }

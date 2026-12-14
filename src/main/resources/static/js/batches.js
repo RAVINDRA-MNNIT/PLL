@@ -519,4 +519,33 @@ const BatchManager = {
             printWindow.close();
         };
     },
+
+    async setOfferAmountDown() {
+        if (!confirm("Do you want to set offer amount ₹100 below the base amount for all batches?")) {
+            return;
+        }
+        debugger;
+        try {
+            const response = await Api.put(Endpoints.admin.applyDefaultOfferAmount, null);
+            alert(response.message || "✅ Default offer amount applied successfully.");
+            await reloadBatches();
+            this.loadBatches();
+        } catch (error) {
+            alert(error.message || "Something went wrong.");
+        }
+    },
+
+    async resetOfferAmount() {
+        if (!confirm("Do you want to reset offer amount to ₹0 for all batches?")) {
+            return;
+        }
+        try {
+            const response = await Api.put(Endpoints.admin.resetOfferAmount, null);
+            alert(response.message || "✅ Offer amount reset to ₹0 successfully.");
+            await reloadBatches();
+            this.loadBatches();
+        } catch (error) {
+            alert(error.message || "Something went wrong.");
+        }
+    }
 };

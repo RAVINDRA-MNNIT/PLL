@@ -175,7 +175,8 @@ window.Endpoints = {
         updateBatch(id) {
             return `/api/admin/batch/update/${id}`;
         },
-
+        applyDefaultOfferAmount: `/api/admin/batch/apply-default-offer-amount`,
+        resetOfferAmount: `/api/admin/batch/reset-offer-amount`,
     },
 
     manager: {

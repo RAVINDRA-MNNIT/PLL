@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class BatchService {
@@ -87,6 +88,32 @@ public class BatchService {
         }
         feeRecordRepo.replaceBatchId(id, replaceWithBatchId);
         batchRepo.delete(batch);
+    }
+
+    // ====================================================
+    // 🔹 APPLY DEFAULT OFFER AMOUNT
+    // ====================================================
+    @Transactional
+    public Map<String, Object> applyDefaultOfferAmount() {
+        int updatedCount = batchRepo.applyDefaultOfferAmount();
+
+        return Map.of(
+                "message", "Default offer amount applied successfully.",
+                "updatedCount", updatedCount
+        );
+    }
+
+    // ====================================================
+    // 🔹 RESET OFFER AMOUNT
+    // ====================================================
+    @Transactional
+    public Map<String, Object> resetOfferAmount() {
+        int updatedCount = batchRepo.resetOfferAmount();
+
+        return Map.of(
+                "message", "Offer amounts reset successfully.",
+                "updatedCount", updatedCount
+        );
     }
 
     private String normalize(String value) {
