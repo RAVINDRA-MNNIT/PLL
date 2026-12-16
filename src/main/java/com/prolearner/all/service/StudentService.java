@@ -455,11 +455,14 @@ public class StudentService {
                 .stream()
                 .map(s -> new FullDayStrength(
                         s.getSeatNumber(),
+                        s.getSeatId(),
+                        s.getActualAllotedSeatId(),
                         s.getStudentId(),
                         s.getFullName(),
                         s.getMobileNumber(),
                         s.getStatus(),
-                        s.getTillDate()
+                        s.getTillDate(),
+                        s.getBatchCategory()
                 ))
                 .toList();
 

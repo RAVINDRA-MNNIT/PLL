@@ -253,11 +253,15 @@ const Strength = {
         const tbody = document.getElementById("fulldayTable");
         document.getElementById("totalStudents").textContent = data.occupied;
         document.getElementById("availableSeats").textContent = data.available;
+        if (Session.isManager()) {
+            document.getElementById("mandatoryActionHeader").style.display = "none";
+            document.getElementById("actionHeader").style.display = "none";
+        }
         tbody.innerHTML = "";
         if (!data.students || data.students.length === 0) {
             tbody.innerHTML = `
             <tr>
-                <td colspan="5" class="text-center">
+                <td colspan="8" class="text-center">
                     No Records Found
                 </td>
             </tr>
@@ -267,34 +271,74 @@ const Strength = {
 
         data.students.forEach(student => {
             const occupied = student.studentId != null;
-            const diff = occupied ? (student.status !== "ACTIVE" ? getDateDifferenceInDays(student.tillDate, Date()) :  "-") : "-"
+            const releaseReason = !occupied
+                ? "-"
+                : !["full day", "24 hours"].includes(
+                    (student.batchCategory ?? "").toLowerCase()
+                )
+                    ? "Batch Mismatch"
+                    : student.seatId !== student.actualAllotedSeatId
+                        ? "Seat Mismatch"
+                        : "-";
+            const diff = occupied
+                ? (student.status !== "ACTIVE"
+                    ? getDateDifferenceInDays(student.tillDate, Date())
+                    : "-")
+                : "-";
+
             tbody.insertAdjacentHTML("beforeend", `
             <tr class="${occupied ? "" : "vacant-row"}">
                 <td>${student.seatNumber}</td>
+
                 <td>
                     ${
-                    student.studentId
-                        ? `<a
-                                href="/student-details.html?id=${student.studentId}"
-                                target="_blank"
-                                rel="noopener noreferrer">
-                                <strong>${escapeHtml(student.studentId)}</strong>
-                              </a>`
-                        : "-"
-                }
+                student.studentId
+                    ? `<a href="/student-details.html?id=${student.studentId}"
+                                  target="_blank"
+                                  rel="noopener noreferrer">
+                                  <strong>${escapeHtml(student.studentId)}</strong>
+                               </a>`
+                    : "-"
+            }
                 </td>
+
                 <td>${(student.fullName ?? "—").toUpperCase()}</td>
                 <td>${student.mobileNumber ?? "—"}</td>
                 <td>${formatDate(student.tillDate ?? "") ?? "—"}</td>
                 <td>${diff}</td>
+
                 <td>
                     ${
-                        occupied ? `<span class="status ${student.status.toLowerCase()}">${student.status}</span>` : `<span class="status available">Available</span>`
-                    }
+                occupied
+                    ? `<span class="status ${student.status.toLowerCase()}">${student.status}</span>`
+                    : `<span class="status available">Available</span>`
+            }
                 </td>
+                ${!Session.isManager() ? `
+                    <td>
+                        ${
+                                releaseReason !== "-"
+                                    ? `<span class="mandatory-release">
+                                       <i class="fa-solid fa-circle-exclamation"></i>
+                                       ${releaseReason}
+                                   </span>`
+                                    : "-"
+                            }
+                    </td>
+                
+                    <td>
+                        <button
+                            class="release-seat-btn ${occupied ? "active" : "disabled"}"
+                            ${occupied
+                                ? `onclick="Strength.releaseSeat('${student.seatNumber}', ${student.seatId})"`
+                                : "disabled"}
+                        >
+                            Release Seat
+                        </button>
+                    </td>
+                ` : ""}
             </tr>
-            `
-            );
+        `);
         });
     },
 
@@ -508,6 +552,20 @@ const Strength = {
             ...data,
             students
         };
+    },
+
+    async releaseSeat(seatNumber, seatId) {
+        if (!confirm(`Are you sure you want to release seat ${seatNumber}?`)) {
+            return;
+        }
+
+        try {
+            const response = await Api.put(Endpoints.admin.releaseSeat(seatId));
+            alert(response.message || "Seat Release Successfully.")
+            await this.loadFullDay();
+        } catch (error) {
+            alert(error.message || "Failed to release seat")
+        }
     },
 
     populateRoomFilter() {

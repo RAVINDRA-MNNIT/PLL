@@ -24,18 +24,21 @@ public class AdminController {
     private final TransactionService transactionService;
     private final ConfigurationService configurationService;
     private final BatchService batchService;
+    private final SeatService seatService;
+
 
     public AdminController(
             AdminService as,
             TransactionService transactionService,
             ConfigurationService configurationService,
             PendingService pendingService,
-            BatchService batchService
+            BatchService batchService, SeatService seatService
     ) {
         this.adminService = as;
         this.transactionService = transactionService;
         this.configurationService = configurationService;
         this.batchService = batchService;
+        this.seatService = seatService;
     }
 
     // ====================================================
@@ -388,5 +391,10 @@ public class AdminController {
     @PutMapping("/batch/reset-offer-amount")
     public Map<String, Object> resetOfferAmount() {
         return batchService.resetOfferAmount();
+    }
+
+    @PutMapping("/seat/release/{seatId}")
+    public void releaseSeat(@PathVariable Long seatId) {
+        seatService.removeReservedSeat(seatId);
     }
 }

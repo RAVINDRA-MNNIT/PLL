@@ -177,6 +177,9 @@ window.Endpoints = {
         },
         applyDefaultOfferAmount: `/api/admin/batch/apply-default-offer-amount`,
         resetOfferAmount: `/api/admin/batch/reset-offer-amount`,
+        releaseSeat(id) {
+            return `/api/admin/seat/release/${id}`;
+        },
     },
 
     manager: {

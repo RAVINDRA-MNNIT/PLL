@@ -252,7 +252,7 @@ window.StudentActionsUI = {
                             <small>to</small><br>
                             ${formatDate(r.fromDate)}
                         
-                            ${r.offerCount != null ? `
+                            ${((r.offerCount ?? 0) !== 0) ? `
                                 <div class="offer-info">
                                     <span class="offer-count">
                                         ${escape(String(r.offerCount))}
