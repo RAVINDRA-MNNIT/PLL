@@ -393,6 +393,9 @@ window.FeeForm = {
 
     isEligibleForOffer() {
         if (getConfigurations().ENABLE_OFFER ?? false) {
+            if ((this.allowedDiscount ?? 0) > 0) {
+                return false;
+            }
             const fromDate = document.getElementById("fromDate")?.value;
             const tillDate = document.getElementById("tillDate")?.value;
             if (getDateDifferenceInDays(fromDate, tillDate) > 31){

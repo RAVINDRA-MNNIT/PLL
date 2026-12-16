@@ -1071,6 +1071,9 @@ showUpdateStatus(currentStatus) {
 
     isEligibleForOffer() {
         if (this.getConfigurations().ENABLE_OFFER ?? false) {
+            if ((this.student?.allowedDiscount ?? 0) > 0) {
+                return;
+            }
             const last = this.student?.lastFee;
             const offerEndDate = this.getConfigurations().OFFER_END_DATE;
             const offerStartDate = this.getConfigurations().OFFER_START_DATE;
